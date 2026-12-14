@@ -61,8 +61,10 @@ module Event::Notifying
   end
 
   private
+    # Seeds run jobs inline, which can't schedule (even a wait of 0), and have no Undo to wait for.
     def notify_recipients_later
-      NotifyRecipientsJob.set(wait: kind == "task.status" ? SETTLE : 0).perform_later(self)
+      settles = kind == "task.status" && source != "seed"
+      (settles ? NotifyRecipientsJob.set(wait: SETTLE) : NotifyRecipientsJob).perform_later(self)
     end
 
     # A person by their first name, as a mention says; an agent by its name ("Ted's agent").
