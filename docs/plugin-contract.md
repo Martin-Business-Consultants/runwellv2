@@ -419,7 +419,8 @@ cancelled, since 2.17), `work.reopened` (2.17), `work.erased`, `task.converted` 
 `client.prioritized` and `work.prioritized` (5.10: a client reordered their priorities in the
 portal; the subject is the client, for their works, or the work, for its sections and tasks; payload
 `kind` (work, scope_item or task), `id`, `name`, `rank` and `of`), `work.retyped` (5.9: its type changed, by a person or a merge; payload `from` and `to`, type keys;
-its ref stays), `task.created`, `task.status`, `task.repeated` (5.9: a repeating task marked done made
+its ref stays), `task.created`, `task.status`, `task.assigned` (7.2: someone was put on it; payload `user_id`, `name`),
+`task.due` (7.2: its due date moved or came off; payload `from`, `to`, ISO dates or null), `task.repeated` (5.9: a repeating task marked done made
 the next one; payload `next_task_id`, `due_on`, `repeat`), `task.requested` (3.0: a client asked for it, from the portal or by
 email, or someone logged it; the subject is the task), `note.added`, `note.deleted`, `document.added`,
 `contact.previewed` (5.1.3: someone on staff viewed the portal as the contact, the subject), `contact.invited` (5.29: they were emailed an invitation to the portal) and `contact.signed_out` (5.29: staff signed them out of the portal everywhere; payload `sessions`), `contact.portal_scope` (5.31: what they see in the portal changed; payload `limited`, and `works`, their refs, when limited), `client.sunset` (5.2.2: the client was set dormant or former and its open work closed as

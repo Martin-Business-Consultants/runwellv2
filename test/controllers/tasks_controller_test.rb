@@ -36,7 +36,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     task = Task.last
     assert_equal users(:sarah), task.owner
     assert_equal users(:ted), task.created_by
-    assert_equal "task.created", task.events.last.kind
+    assert_includes task.events.pluck(:kind), "task.created"
   end
 
   test "create needs a title" do

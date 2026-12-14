@@ -38,4 +38,24 @@ module NotificationsHelper
     else [ record.model_name.human, record.try(:search_title) ]
     end
   end
+
+  # A person's Notifications tab (users/_notification_emails): each kind of notification as a
+  # switch (User::NotificationEmails), in two groups, in this install's names.
+  def notification_email_groups
+    task, tasks = term(:task).downcase, term(:task, count: 2).downcase
+    work, works = term(:work).downcase, term(:work, count: 2).downcase
+    [
+      [ term(:task, count: 2), "What happens to the #{tasks} you’re on, never what you did yourself.", [
+        [ :email_task_assigned, "Put on a #{task}", "Someone makes you its lead, or adds you to it." ],
+        [ :email_task_completed, "A #{task} is done", "A #{task} you’re on, or added, is marked done." ],
+        [ :email_task_changed, "Status or due date changes", "A #{task} you’re on moves to another status (blocked, in review…), or its due date moves." ],
+        [ :email_task_created, "New #{tasks} on your #{works}", "Someone adds a #{task} to a #{work} you started or have #{tasks} on." ]
+      ] ],
+      [ "Mentions and requests", "What people ask of you.", [
+        [ :email_mention, "Mentions", "Someone mentions you with @ in a #{task} or a note." ],
+        [ :email_client_reply, "#{term(:client)} replies", "A #{term(:client).downcase} writes on a #{task} you’re on." ],
+        [ :email_request, "Requests", "Something comes into Intake for you: a #{term(:client).downcase}’s request, or what the Intake schedule sends you." ]
+      ] ]
+    ]
+  end
 end

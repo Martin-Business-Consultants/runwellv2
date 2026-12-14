@@ -6,8 +6,8 @@ class NotificationsController < ApplicationController
   MAX_UNREAD_NOTIFICATIONS = 500
 
   def index
-    @unread = Current.user.person.notifications.unread.ordered.preloaded.limit(MAX_UNREAD_NOTIFICATIONS)
-    @read = Current.user.person.notifications.read.ordered.preloaded.limit(100)
+    @unread = Notification.with_targets(Current.user.person.notifications.unread.ordered.preloaded.limit(MAX_UNREAD_NOTIFICATIONS))
+    @read = Notification.with_targets(Current.user.person.notifications.read.ordered.preloaded.limit(100))
   end
 
   # Fizzy reads a notification when its card opens. Here the target can be any record, so

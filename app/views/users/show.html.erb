@@ -2,6 +2,21 @@
 <%= parent_page "Users", users_path %>
 <% me = @person == Current.user %>
 <% manage = can?(:manage_people) %>
+<%# Profile, and for the person themselves or whoever manages people, Notifications: which
+    notifications they also get by email (users/_notification_emails). %>
+<% tabs = [ record_tab("profile", "Profile") ] %>
+<% if @person.notification_emails_editable_by?(Current.user) %>
+  <% tabs << record_tab("notifications", "Notifications") %>
+<% end %>
+<% tab = current_record_tab(tabs, "profile") %>
+
+<turbo-frame id="record_tab" class="settings-tabs" target="_top">
+<% if tabs.size > 1 %>
+  <%= render "layouts/shared/record_tabs", tabs: tabs, current: tab, variant: "pill" %>
+<% end %>
+<% if tab == "notifications" %>
+  <%= render "users/notification_emails", person: @person %>
+<% else %>
 
 <div class="<%= class_names("person-page", "person-page--split": manage) %>">
   <%= ui :card, class: "person-page__main" do %>
@@ -179,3 +194,5 @@
   <% end %>
   <% end %>
 </div>
+<% end %>
+</turbo-frame>

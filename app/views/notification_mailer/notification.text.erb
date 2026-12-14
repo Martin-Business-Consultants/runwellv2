@@ -4,3 +4,5 @@
 > <%= @notification.excerpt.truncate(250) %>
 
 Open it: <%= notification_url(@notification) %>
+
+Choose which notifications you get by email: <%= user_url(@notification.user, tab: "notifications") %>

@@ -62,6 +62,13 @@
   <%# Your menu: the plugins that are on, in the install's sidebar order (Settings > Sidebar), each
       shown or hidden in this person's nav. The switches save as they change (User::NavPlugins). %>
   <% menu = nav_menu_items %>
+  <section class="settings-section" id="notifications">
+    <header class="settings-section__head">
+      <h2>Notifications</h2>
+      <p class="settings-section__description">Everything shows under the bell. Choose which you also get by email on <%= link_to "your Notifications tab", user_path(@user.person, tab: "notifications") %>.</p>
+    </header>
+  </section>
+
   <section class="settings-section" id="menu">
     <header class="settings-section__head">
       <h2>Your menu</h2>

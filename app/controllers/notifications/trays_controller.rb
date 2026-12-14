@@ -5,7 +5,7 @@ class Notifications::TraysController < ApplicationController
   MAX_ENTRIES_LIMIT = 100
 
   def show
-    @notifications = Current.user.person.notifications.unread.preloaded.ordered.limit(MAX_ENTRIES_LIMIT)
+    @notifications = Notification.with_targets(Current.user.person.notifications.unread.preloaded.ordered.limit(MAX_ENTRIES_LIMIT))
     @unread_total = Current.user.person.notifications.unread.count
     fresh_when etag: Current.user.person.notifications
   end

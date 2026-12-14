@@ -1,0 +1,30 @@
+<%# locals: (person:) %>
+<%# A person's Notifications tab: which notifications they also get by email
+    (User::NotificationEmails). Everything shows under the bell either way. One form per group,
+    each switch saving as it flips (Users::NotificationEmailsController). %>
+<% me = person == Current.user.person %>
+<div class="person-page">
+  <%= ui :card, class: "person-page__main" do %>
+    <section class="settings-section">
+      <header class="settings-section__head">
+        <h2>Email</h2>
+        <p class="settings-section__description">Every notification shows under the bell. These choose which <%= me ? "you" : person.first_name %> also <%= me ? "get" : "gets" %> by email, at <%= person.email_address %>.</p>
+      </header>
+    </section>
+    <% notification_email_groups.each do |heading, description, choices| %>
+      <%# herb:key heading %>
+      <section class="settings-section">
+        <header class="settings-section__head">
+          <h2><%= heading %></h2>
+          <p class="settings-section__description"><%= description %></p>
+        </header>
+        <%= form_with model: person, url: user_notification_emails_path(person), method: :patch, namespace: "notification_emails_#{heading.parameterize}", class: "settings-switches", data: { controller: "form" } do |form| %>
+          <% choices.each do |attribute, title, hint| %>
+            <%# herb:key attribute %>
+            <%= switch_field form, attribute, label: title, hint: hint, submit_on_change: true %>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+  <% end %>
+</div>

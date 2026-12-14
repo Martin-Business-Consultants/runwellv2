@@ -16,3 +16,7 @@ if can?(:manage_people)
     json.method event.payload["method"]
   end
 end
+if @person.notification_emails_editable_by?(Current.user)
+  # Which notifications they also get by email (update_notification_emails changes them).
+  json.notification_emails User::NotificationEmails::KINDS.index_with { @person.emails?(it) }
+end

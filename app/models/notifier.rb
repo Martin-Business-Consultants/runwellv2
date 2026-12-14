@@ -10,6 +10,8 @@ class Notifier
         ClientReplyNotifier.new(source)
       when Task
         RequestNotifier.new(source)
+      when Event
+        TaskNotifier.new(source) if source.notifies?
       end
     end
   end

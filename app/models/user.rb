@@ -1,5 +1,5 @@
 class User < ApplicationRecord
-  include Named, Avatar, Mentionable, Role, Agent, TwoFactor, Access, Eventful, NavPlugins, TextFilterable
+  include Named, Avatar, Mentionable, Role, Agent, TwoFactor, Access, Eventful, NavPlugins, NotificationEmails, TextFilterable
 
   filters_text_on "users.name", "users.email_address", "users.title"
 

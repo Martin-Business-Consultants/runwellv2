@@ -42,6 +42,9 @@ module Task::Repeats
     end
   end
 
+  # The next one a repeating task made when it was marked done (its task.repeated event names it).
+  def made_by_repeat? = Event.where(kind: "task.repeated").where("json_extract(payload, '$.next_task_id') = ?", id).exists?
+
   def untouched_since_repeat? = status == "planned" && updated_at <= created_at + 2.seconds && notes.none?
 
   private

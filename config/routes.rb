@@ -21,6 +21,7 @@ Rails.application.routes.draw do
       resource :password, only: %i[create update]
       resource :sessions, only: :destroy
       resource :connections, only: :destroy
+      resource :notification_emails, path: "notifications", only: :update
     end
   end
   get "signup", to: redirect("/signup/new")

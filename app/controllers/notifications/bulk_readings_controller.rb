@@ -10,7 +10,7 @@ class Notifications::BulkReadingsController < ApplicationController
       render turbo_stream: turbo_stream.update("notifications", helpers.tag.data(hidden: true, value: 0, data: { badge_target: "total" }))
     elsif request.format.turbo_stream?
       render turbo_stream: turbo_stream.replace("notifications_lists", partial: "notifications/index/lists",
-        locals: { unread: Notification.none, read: Current.user.person.notifications.read.ordered.preloaded.limit(100) })
+        locals: { unread: Notification.none, read: Notification.with_targets(Current.user.person.notifications.read.ordered.preloaded.limit(100)) })
     else
       redirect_to notifications_path
     end

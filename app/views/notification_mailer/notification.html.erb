@@ -3,3 +3,4 @@
 <%= mail_heading @notification.title %>
 <%= mail_quote @notification.excerpt.truncate(250) %>
 <%= mail_button "Open it", notification_url(@notification) %>
+<%= mail_small do %>Choose which notifications you get by email on <%= link_to "your Notifications tab", user_url(@notification.user, tab: "notifications") %>.<% end %>

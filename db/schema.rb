@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_20_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   create_table "access_tokens", force: :cascade do |t|
     t.integer "user_id"
     t.string "name", null: false
@@ -587,6 +587,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_20_120000) do
     t.integer "legacy_contact_id"
     t.boolean "portal_emails", default: true, null: false
     t.boolean "portal_limited", default: false, null: false
+    t.json "email_notifications"
     t.index ["agent_owner_id"], name: "index_users_on_agent_owner_id", unique: true
     t.index ["client_id"], name: "index_users_on_client_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true

@@ -71,6 +71,7 @@ class Task < ApplicationRecord
   attr_accessor :status_reason
 
   after_update_commit :record_status_change, if: :saved_change_to_status?
+  after_update_commit :record_due_change, if: :saved_change_to_due_on?
   before_save :stamp_completion
 
   # The board's columns, in Fizzy's anatomy: the planned stream, the doing columns, done.
@@ -164,6 +165,14 @@ class Task < ApplicationRecord
 
   def record_status_change
     record_event!("task.status", payload: { from: status_before_last_save, to: status, reason: status_reason }.compact)
+  end
+
+  # Its due date moved or came off (task.due): whoever's on it may hear (Notifier::TaskNotifier).
+  def record_due_change
+    return if Current.source == "import"
+
+    from, to = saved_change_to_due_on
+    record_event!("task.due", payload: { from: from&.iso8601, to: to&.iso8601 })
   end
 
   ActiveSupport.run_load_hooks(:runwell_task, self)

@@ -807,7 +807,17 @@ stored in the HTML column. A model with rich text includes `Mentions` and names 
 columns (`mentionable_fields :body`); after save it scans them and creates a `Mention`
 per person, which is `Notifiable`: `Notifier.for` picks `Notifier::MentionNotifier`,
 which skips self-mentions and creates a `Notification`. Two more things notify the same way: a
-client's reply on a task and a request from outside (Clients and the portal); a notification says
+client's reply on a task and a request from outside (Clients and the portal); and what happens to a
+task someone's on, from its events (`Event::Notifying`, `Notifier::TaskNotifier`: `task.assigned` to
+whoever was put on it, `task.status` and `task.due` to everyone on it, done also to whoever added it,
+a status change waiting a minute so an Undo tells nobody, and `task.created` to whoever started its
+work or is on its tasks; never to whoever did it, nor for an import or a repeat's next one; the team's own goings-on, so not through `Notice`). Every
+notification shows in the tray; whether it's also emailed is the person's choice per kind
+(`Notification#kind`, `User::NotificationEmails`, `email_notifications` holding only what differs from
+`DEFAULTS`), on the Notifications tab of their page in Users (`users/_notification_emails`,
+`Users::NotificationEmailsController`, `update_notification_emails`; their own, or anyone's for whoever
+manages people), linked from Your account and every notification email. A new kind of notification
+adds its key to `DEFAULTS` and a switch to `notification_email_groups`; a notification says
 what it is through its source (`notification_title`, `notification_excerpt`, `notifiable_target`),
 so the tray, the email and the push need nothing per kind. Notifications show in the
 bell's menu (`notifications/_tray`: a `ui :menu` whose items are the newest unread, each a link
