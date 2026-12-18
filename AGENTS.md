@@ -83,7 +83,8 @@ them something else on screen (`term(:work)`, `term(:task)`).
    Accept button: a signed link (`acceptance_token`, 30 days, void once the price changes) to a public
    page with a button (`WorkAcceptancesController`, `/accept/:token`), since mail scanners open
    links; `accept!` records `work.accepted` (once, while it's active) and tells whoever sent it
-   (`Notifier::WorkNotifier`, the `work_accepted` email switch). Agreements (a document the client
+   (`Notifier::WorkNotifier`, the `work_accepted` email switch) and emails the addresses they list
+   for it (`User#work_accepted_cc`, `WorkMailer#accepted`). Agreements (a document the client
    signs) are still a plugin's (`runwell-agreements`), not the core's
 3. **What is happening** — `Task`, at `/tasks` (a lead owner and anyone else on it, status: planned, in progress, in review, blocked,
    done; due; table or kanban, opening on your own tasks, `owner: "me"`, with Anyone in the filter; agents finish into in review for a person to mark done). Made by… › AI (`made_by=agents`, `Task.made_by_agents`) lists what agents

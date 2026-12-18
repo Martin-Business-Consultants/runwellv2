@@ -45,3 +45,4 @@ en:
     attributes:
       user:
         work_offer_cc: "Cc"
+        work_accepted_cc: "Acceptance emails"

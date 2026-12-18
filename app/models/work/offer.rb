@@ -93,6 +93,8 @@ module Work::Offer
   end
 
   # Their yes, for their company: once, while it's open. Its event keeps what was accepted.
+  # Whoever sent it hears (Notifier::WorkNotifier), and the addresses they list for it
+  # (User#work_accepted_cc) are emailed (WorkMailer#accepted).
   def accept!(contact, source: "email")
     raise Work::Refused, unsendable_reason || "#{title} can’t be accepted now." unless acceptable?
     raise Work::Refused, "#{contact.name} can’t accept for #{client.name}." unless contact.can_approve? && contact.client_id == client_id
@@ -102,6 +104,8 @@ module Work::Offer
       record_event!("work.accepted", actor: contact, actor_label: nil, source: source,
         payload: { contact_id: contact.id, price_cents: price_cents, title: title })
     end
+    addresses = sender&.work_accepted_cc_addresses.to_a
+    WorkMailer.with(work: self, to: addresses).accepted.deliver_later if addresses.any?
   end
 
   # What the client is shown of it, in the email and on the Accept page: each section's name with

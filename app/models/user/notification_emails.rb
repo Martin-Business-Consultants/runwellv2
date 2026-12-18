@@ -19,14 +19,19 @@ module User::NotificationEmails
   KINDS = DEFAULTS.keys.freeze
   ATTRIBUTES = KINDS.map { "email_#{it}" }.freeze
 
-  # Most addresses copied on the work someone sends to clients (work_offer_cc).
+  # Lists of addresses for the work someone sends clients (Work::Offer): work_offer_cc gets a copy
+  # of what's sent (Work#send_offer!), work_accepted_cc an email when a client accepts it
+  # (Work#accept!). Each as typed, addresses separated by commas, spaces or semicolons, kept as
+  # "a@x.com, b@y.com", at most OFFER_CC_LIMIT.
+  ADDRESS_LISTS = %w[work_offer_cc work_accepted_cc].freeze
   OFFER_CC_LIMIT = 10
 
   included do
-    # Who else gets a copy of the work this person sends a client (Work#send_offer!), as typed:
-    # addresses separated by commas, spaces or semicolons, kept as "a@x.com, b@y.com".
-    normalizes :work_offer_cc, with: ->(text) { text.to_s.split(/[\s,;]+/).map(&:downcase).compact_blank.uniq.join(", ").presence }
-    validate :work_offer_cc_addresses_are_emails, if: :work_offer_cc?
+    ADDRESS_LISTS.each do |list|
+      normalizes list, with: ->(text) { text.to_s.split(/[\s,;]+/).map(&:downcase).compact_blank.uniq.join(", ").presence }
+      validate { addresses_are_emails(list) }
+      define_method("#{list}_addresses") { public_send(list).to_s.split(", ") }
+    end
 
     KINDS.each do |kind|
       define_method("email_#{kind}") { emails?(kind) }
@@ -34,8 +39,6 @@ module User::NotificationEmails
       define_method("email_#{kind}=") { |value| set_email_notification(kind, value) }
     end
   end
-
-  def work_offer_cc_addresses = work_offer_cc.to_s.split(", ")
 
   def emails?(kind)
     kind = kind.to_s
@@ -48,10 +51,11 @@ module User::NotificationEmails
   end
 
   private
-    def work_offer_cc_addresses_are_emails
-      bad = work_offer_cc_addresses.reject { it.match?(URI::MailTo::EMAIL_REGEXP) }
-      errors.add(:work_offer_cc, "has #{bad.to_sentence}, which #{bad.one? ? "isn’t an email address" : "aren’t email addresses"}") if bad.any?
-      errors.add(:work_offer_cc, "can hold at most #{OFFER_CC_LIMIT} addresses") if work_offer_cc_addresses.size > OFFER_CC_LIMIT
+    def addresses_are_emails(list)
+      addresses = public_send("#{list}_addresses")
+      bad = addresses.reject { it.match?(URI::MailTo::EMAIL_REGEXP) }
+      errors.add(list, "has #{bad.to_sentence}, which #{bad.one? ? "isn’t an email address" : "aren’t email addresses"}") if bad.any?
+      errors.add(list, "can hold at most #{OFFER_CC_LIMIT} addresses") if addresses.size > OFFER_CC_LIMIT
     end
 
     def set_email_notification(kind, value)

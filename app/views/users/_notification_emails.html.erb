@@ -29,12 +29,15 @@
     <% if person.can?(:send_works) %>
       <section class="settings-section">
         <header class="settings-section__head">
-          <h2>Copies of <%= term(:work, count: 2).downcase %> <%= me ? "you send" : "#{person.first_name} sends" %></h2>
-          <p class="settings-section__description">When <%= me ? "you send" : "#{person.first_name} sends" %> a <%= term(:work).downcase %> to a <%= term(:client).downcase %>, these addresses get a copy saying who it went to. The copy has no Accept button: that stays in each contact’s own email.</p>
+          <h2><%= term(:work, count: 2) %> <%= me ? "you send" : "#{person.first_name} sends" %> to <%= term(:client, count: 2).downcase %></h2>
+          <p class="settings-section__description">Who else hears about them, besides <%= me ? "you" : person.first_name %>. Addresses outside the team are fine.</p>
         </header>
         <%= form_with model: person, url: user_notification_emails_path(person), method: :patch, namespace: "notification_emails_offer_cc" do |form| %>
-          <%= form.ui :field, :work_offer_cc, label: "Cc", description: "Email addresses, separated by commas. Leave it empty for none." do %>
+          <%= form.ui :field, :work_offer_cc, label: "Cc", description: "Get a copy when it’s sent, saying who it went to. The copy has no Accept button: that stays in each contact’s own email. Separate addresses with commas." do %>
             <%= form.text_field :work_offer_cc, autocomplete: "off", placeholder: "office@example.com, partner@example.com" %>
+          <% end %>
+          <%= form.ui :field, :work_accepted_cc, label: "When it’s accepted, also email", description: "Hear when a #{term(:client).downcase} accepts it: who, what and the price. #{me ? "You hear" : "#{person.first_name} hears"} through #{me ? "your" : "their"} own notification (above)." do %>
+            <%= form.text_field :work_accepted_cc, autocomplete: "off", placeholder: "billing@example.com" %>
           <% end %>
           <div class="button-row">
             <%= ui :button, type: :submit, size: :sm, content: "Save" %>

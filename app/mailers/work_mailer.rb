@@ -4,6 +4,16 @@
 # the addresses its sender copies (cc:, User#work_offer_cc) it's a copy naming who it went to
 # (sent_to:), with no Accept button: each is its contact's own.
 class WorkMailer < ApplicationMailer
+  # A client accepted it (Work#accept!): to the addresses its sender lists for that
+  # (User#work_accepted_cc). The sender hears through their own notification.
+  def accepted
+    @work, @contact = params[:work], params[:work].accepted_by
+    return unless @work.accepted? && params[:to].present?
+
+    @url = work_url(@work)
+    mail to: params[:to], subject: "Accepted: #{@work.title}"
+  end
+
   def offer
     @work, @recipient, @cc, @sent_to = params[:work], params[:recipient], params[:cc], params[:sent_to]
     @copy = @cc.present?

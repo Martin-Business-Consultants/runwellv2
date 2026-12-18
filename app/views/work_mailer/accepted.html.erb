@@ -1,0 +1,10 @@
+<% kind = @work.label_name.downcase %>
+<% who = @contact&.name || @work.client.name %>
+<% content_for :preheader, [ "#{who} accepted #{@work.title}", (Money.format(@work.price_cents) if @work.priced?) ].compact.join(" · ") %>
+<% content_for :reason, "You’re getting this because this address is listed to hear when #{@work.client.name} accepts a #{kind} sent from #{Setting.current.brand_name}." %>
+<%= mail_heading "#{@work.client.name} accepted a #{kind}" %>
+<p><%= who %> accepted <strong><%= @work.title %></strong> for <%= @work.client.name %> on <%= l @work.accepted_at, format: :long %>.</p>
+<% if @work.priced? %>
+  <%= mail_total "Price", Money.format(@work.price_cents) %>
+<% end %>
+<%= mail_button "Open it in #{Setting.current.brand_name}", @url %>
