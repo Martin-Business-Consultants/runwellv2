@@ -24,6 +24,9 @@
 
   <aside class="record-page__aside">
     <%= render "works/sidebar", work: @work, current: (tab == "tasks" ? (@task_item || "all") : nil) %>
+    <% if can?(:send_works) && !@work.internal? %>
+      <%= render "works/offer", work: @work %>
+    <% end %>
     <%= plugin_slots(:work_aside, work: @work) %>
 
     <% if can?(:close_works) || (@work.closed? && can?(:erase_works)) %>

@@ -1,0 +1,46 @@
+<%# locals: (work:) %>
+<%# Sending a piece of work to its client to accept (Work::Offer): Email me a preview first, then
+    the contacts picked (those who may approve get an Accept link). Accepted, it says by whom. For
+    whoever may send work (send_works); not on the business's own work. %>
+<% recipients = work.recipients.to_a %>
+<% hint = if work.accepted?
+     "Accepted by #{work.accepted_by&.name || "the #{term(:client).downcase}"} #{l work.accepted_at.to_date, format: :long}."
+   elsif work.sent_at
+     "Sent #{l work.sent_at.to_date, format: :long}, not accepted yet."
+   else
+     "Email it to #{work.client.name} with its price, for them to accept."
+   end %>
+<%= record_card "Send to #{term(:client).downcase}", hint: hint, id: dom_id(work, :offer), css: "work-offer" do %>
+  <% if work.sendable? %>
+    <p class="work-offer__price">
+      <span class="muted">Price</span>
+      <% if work.priced? %>
+        <strong><%= money(work.price_cents) %></strong>
+      <% else %>
+        <span class="muted">None yet: set it in General</span>
+      <% end %>
+    </p>
+    <% if recipients.any? %>
+      <%= form_with url: work_offer_path(work), id: dom_id(work, :offer_form), class: "work-offer__form" do %>
+        <fieldset class="work-offer__recipients">
+          <legend class="muted">Send to</legend>
+          <% recipients.each do |contact| %>
+            <%# herb:key contact.id %>
+            <%= ui :checkbox, name: "contact_ids[]", value: contact.id, id: dom_id(contact, :offer_recipient), checked: contact.can_approve?,
+                  label: safe_join([ contact.name, (ui(:badge, variant: :secondary, content: "Can accept") if contact.can_approve?) ].compact, " ") %>
+          <% end %>
+        </fieldset>
+        <%= ui :button, type: :submit, size: :sm, content: safe_join([ icon_tag("send"), "Send" ], " "),
+              data: confirm_data("Send #{work.title} to #{work.client.name}?", description: "The people ticked get it by email#{" with its price, #{money(work.price_cents)}" if work.priced?}; those who can accept get an Accept button.", button: "Send", danger: false) %>
+      <% end %>
+    <% else %>
+      <%= ui :empty, size: :sm, description: "#{work.client.name} has no contacts with an email address.",
+            action: link_to("Add a contact", new_client_contact_path(work.client)) %>
+    <% end %>
+    <%= form_with url: work_offer_preview_path(work), class: "work-offer__preview" do %>
+      <%= ui :button, type: :submit, variant: :outline, size: :sm, content: safe_join([ icon_tag("email"), "Email me a preview" ], " ") %>
+    <% end %>
+  <% elsif !work.accepted? %>
+    <p class="muted"><%= work.unsendable_reason %></p>
+  <% end %>
+<% end %>

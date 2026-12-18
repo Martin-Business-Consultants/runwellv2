@@ -41,6 +41,26 @@ module MailerHelper
     tag.div text, class: "mail-quote", style: "border-left:3px solid #{mail_brand_color};color:#3a3b40;margin:0 0 16px;padding:4px 0 4px 14px;"
   end
 
+  # A heading within an email: a section of a piece of work.
+  def mail_subheading(text)
+    tag.h2 text, class: "mail-subheading", style: "color:#16171a;font-size:16px;font-weight:600;line-height:1.4;margin:20px 0 6px;"
+  end
+
+  # A short list: a section's tasks.
+  def mail_list(items)
+    tag.ul safe_join(items.map { tag.li(it, style: "margin:0 0 4px;") }), style: "color:#3a3b40;margin:0 0 12px;padding:0 0 0 20px;"
+  end
+
+  # A figure to stand out, with what it is: a piece of work's price.
+  def mail_total(label, value)
+    tag.table(role: "presentation", cellpadding: 0, cellspacing: 0, border: 0, width: "100%", style: "border-top:1px solid #e4e4e7;margin:20px 0 0;") do
+      tag.tr do
+        tag.td(label, style: "color:#3a3b40;font-size:15px;padding:12px 0 0;") +
+          tag.td(value, align: "right", style: "color:#16171a;font-size:20px;font-weight:700;padding:12px 0 0;")
+      end
+    end
+  end
+
   def mail_small(text = nil, &)
     tag.p (text || capture(&)), class: "mail-muted", style: "color:#8a8c93;font-size:13px;line-height:1.5;margin:0 0 16px;"
   end

@@ -11,7 +11,7 @@ class Notifier
       when Task
         RequestNotifier.new(source)
       when Event
-        TaskNotifier.new(source) if source.notifies?
+        (source.subject_type == "Work" ? WorkNotifier : TaskNotifier).new(source) if source.notifies?
       end
     end
   end

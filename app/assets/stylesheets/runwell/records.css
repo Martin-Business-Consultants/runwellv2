@@ -294,6 +294,23 @@ a.task-group__name:hover { color: var(--foreground); text-decoration: underline;
 .work-finish__danger, .work-finish__danger:hover { color: var(--destructive); }
 .work-finish__danger:hover { background: color-mix(in oklab, var(--destructive) 9%, transparent); }
 
+/* Sending a piece of work to its client (works/_offer): its price, who gets it, Send, and the
+   preview below. */
+.work-offer__price { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin: 0; }
+.work-offer__price strong { font-size: 1.125rem; font-weight: 600; }
+.work-offer__form { gap: .75rem; align-items: flex-start; }
+.work-offer__recipients { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.work-offer__recipients legend { padding: 0; margin-block-end: .5rem; font-size: var(--ui-text-xs); }
+.work-offer__recipients [data-slot="choice-label"] { display: inline-flex; align-items: center; gap: .375rem; }
+.work-offer__preview { align-items: flex-start; }
+
+/* A client's contact accepting a piece of work (work_acceptances/show). */
+.work-acceptance__price { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block-start: .75rem; border-top: 1px solid var(--border); }
+.work-acceptance__price strong { font-size: 1.25rem; font-weight: 700; }
+.work-acceptance__section { display: flex; flex-direction: column; gap: .25rem; }
+.work-acceptance__section h2 { font-size: var(--ui-text-sm); font-weight: 600; margin: 0; }
+.work-acceptance__section ul { margin: 0; padding-inline-start: 1.25rem; color: var(--muted-foreground); }
+
 /* ======================================================================= 11 Indexes */
 
 /* A piece of work's row in the table: its title as plain text to click, its client quieter. */

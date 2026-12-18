@@ -13,7 +13,8 @@ module User::NotificationEmails
     "task_assigned" => true,
     "task_completed" => true,
     "task_changed" => false,
-    "task_created" => false
+    "task_created" => false,
+    "work_accepted" => true
   }.freeze
   KINDS = DEFAULTS.keys.freeze
   ATTRIBUTES = KINDS.map { "email_#{it}" }.freeze

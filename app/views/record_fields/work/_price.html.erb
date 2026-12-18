@@ -1,0 +1,10 @@
+<%# locals: (record:, form: nil, form_id: nil) %>
+<%# What the client is asked to accept (Work::Offer), in whole cents; blank for none. %>
+<% if form %>
+  <%= form.ui :field, :price_cents, label: "Price", description: "What the #{term(:client).downcase} accepts when it’s sent to them." do %>
+    <%= money_field form, :price_cents, form: form_id, placeholder: "0.00" %>
+  <% end %>
+<% else %>
+  <dt>Price</dt>
+  <dd><%= record.priced? ? money(record.price_cents) : "None" %></dd>
+<% end %>

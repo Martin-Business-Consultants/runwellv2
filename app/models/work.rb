@@ -4,6 +4,7 @@ class Work < ApplicationRecord
   include Eventful, Noted, Searchable, Mentions, Documentable
   include Refs, CustomFields
   include LiveRefreshes, RecordsCreation, ClientPrioritized, TextFilterable
+  include Offer
 
   mentionable_fields :description
   filters_text_on "works.title", "works.ref", "clients.name", joins: :client

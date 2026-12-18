@@ -8,9 +8,9 @@ identifiers, never through the core's tables.
 
 ## Money (QuickBooks)
 
-Runwell never holds money and has no notion of "billable": everything is a
-project, work order or service. Agreements, with any price in their text, are the Agreements
-plugin's (3.0); a QuickBooks or Stripe plugin keeps its own amounts per engagement and its own
+Runwell holds one sum, a piece of work's price, which its client accepts by email (7.3,
+`Work::Offer`), and has no notion of "billable": everything is a project, work order or service.
+Agreements, with any price in their text, are the Agreements plugin's (3.0); a QuickBooks or Stripe plugin keeps its own amounts per engagement and its own
 record of what it has invoiced or charged.
 
 Left out with it: invoices, invoice items, payments, recurring invoices,

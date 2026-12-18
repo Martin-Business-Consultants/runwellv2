@@ -13,7 +13,7 @@ class Notification < ApplicationRecord
   after_create_commit :deliver_later
 
   # What it says, whatever it's about: a mention, a client's reply, a request that came in, or
-  # something that happened to a task someone's on (an Event, Event::Notifying).
+  # something that happened to a task someone's on or to work they sent (an Event, Event::Notifying).
   delegate :notifiable_target, :notification_title, :notification_excerpt, to: :source
   alias_method :title, :notification_title
   alias_method :excerpt, :notification_excerpt
@@ -44,7 +44,11 @@ class Notification < ApplicationRecord
     def with_targets(relation)
       relation.to_a.tap do |notifications|
         events = notifications.map(&:source).grep(Event)
-        ActiveRecord::Associations::Preloader.new(records: events, associations: { subject: %i[work client] }).call if events.any?
+        ActiveRecord::Associations::Preloader.new(records: events, associations: :subject).call if events.any?
+        { Task => %i[work client], Work => :client }.each do |model, associations|
+          subjects = events.map(&:subject).grep(model)
+          ActiveRecord::Associations::Preloader.new(records: subjects, associations: associations).call if subjects.any?
+        end
       end
     end
 

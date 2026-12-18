@@ -1,12 +1,14 @@
 # Something that happened to a task, told to the team's people it concerns (Notifier::TaskNotifier):
 # someone put on it (task.assigned), it marked done or moved to another status (task.status), its
-# due date moved (task.due), or a task added to work someone's on (task.created). Each shows in the
+# due date moved (task.due), or a task added to work someone's on (task.created); and a piece of
+# work its client accepted (work.accepted, Notifier::WorkNotifier). Each shows in the
 # bell's tray; which kind it is (`notification_kind`) decides whether it's emailed too
 # (User::NotificationEmails).
 module Event::Notifying
   extend ActiveSupport::Concern
 
   KINDS = %w[task.created task.assigned task.status task.due].freeze
+  WORK_KINDS = %w[work.accepted].freeze
   # A status change waits this long before anyone hears, so an Undo (or a quick change of mind)
   # tells nobody: the notifier checks the task still has that status.
   SETTLE = 1.minute
@@ -16,7 +18,7 @@ module Event::Notifying
     after_create_commit :notify_recipients_later, if: :notifies?
   end
 
-  def notifies? = subject_type == "Task" && kind.in?(KINDS) && source != "import"
+  def notifies? = source != "import" && (subject_type == "Task" ? kind.in?(KINDS) : subject_type == "Work" && kind.in?(WORK_KINDS))
 
   def notify_recipients
     Notifier.for(self)&.notify
@@ -24,6 +26,7 @@ module Event::Notifying
 
   def notification_kind
     case kind
+    when "work.accepted" then "work_accepted"
     when "task.created" then "task_created"
     when "task.assigned" then "task_assigned"
     when "task.status" then completion? ? "task_completed" : "task_changed"
@@ -40,6 +43,7 @@ module Event::Notifying
 
   def notification_title
     case kind
+    when "work.accepted" then "#{notifier_name} at #{subject.client.name} accepted a #{subject.label_name.downcase}"
     when "task.created" then "#{notifier_name} added a #{task_term}"
     when "task.assigned" then "#{notifier_name} put you on a #{task_term}"
     when "task.status" then completion? ? "#{notifier_name} marked a #{task_term} done" : "#{notifier_name} moved a #{task_term} to #{detail(:to).to_s.humanize}"
@@ -54,6 +58,7 @@ module Event::Notifying
   # Why its person got it, for the email's footer.
   def notification_reason
     case notification_kind
+    when "work_accepted" then "you sent this #{Setting.current.term(:work).downcase} to them"
     when "task_assigned" then "someone put you on this #{task_term}"
     when "task_created" then "you’re on this #{Setting.current.term(:work).downcase}"
     else "you’re on this #{task_term}"

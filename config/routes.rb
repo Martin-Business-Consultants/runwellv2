@@ -147,6 +147,10 @@ Rails.application.routes.draw do
     resources :tasks, only: :create
   end
 
+  # A client's contact accepting a piece of work from the emailed link (Work::Offer): a page with a
+  # button, so mail scanners opening the link accept nothing.
+  resources :work_acceptances, path: "accept", param: :token, only: %i[show update]
+
   # Work (projects, work orders, services) at /work/P-3; its tasks at /tasks.
   resources :works, param: :ref, path: "work" do
     member do
@@ -154,6 +158,8 @@ Rails.application.routes.draw do
       post :reopen
     end
     resource :erasure, only: :create, module: :works
+    resource :offer, only: :create, module: :works
+    resource :offer_preview, only: :create, module: :works
     resources :scope_items, only: %i[show create update destroy], shallow: true
     resources :tasks, only: :create
   end

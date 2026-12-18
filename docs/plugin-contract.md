@@ -396,7 +396,11 @@ waits on a client. `work.agreed_amount_cents`, `current_version`, `draft_version
 `agreed_items` and the rest are gone, and approving creates no tasks. A `ScopeItem` is a section of
 its work (`belongs_to :work`, `work.scope_items` in order; `description`,
 `position`, `delivery_state` from its tasks); it has no price or estimate. `contact.can_approve?`
-stays: who may say yes for their company, for a plugin to use. Times a client reads go inside
+stays: who may say yes for their company, for a plugin to use. Since 7.3 a piece of work has a price
+of its own, sent to its client to accept (`Work::Offer`): `work.price_cents` (nil for none,
+`priced?`), `sent_at`, `accepted_at`, `accepted_by` (the contact), `accepted?`, `sendable?`,
+`acceptable?`, and the permission `send_works` (owners and managers). A plugin that prices work its
+own way (Agreements, QuickBooks) may read it; it never writes it. Times a client reads go inside
 `client.in_time_zone { … }` (stable since 2.0).
 
 A task can have several people on it (2.22, stable): `task.owner` stays the one who leads it, as
@@ -419,7 +423,10 @@ cancelled, since 2.17), `work.reopened` (2.17), `work.erased`, `task.converted` 
 `client.prioritized` and `work.prioritized` (5.10: a client reordered their priorities in the
 portal; the subject is the client, for their works, or the work, for its sections and tasks; payload
 `kind` (work, scope_item or task), `id`, `name`, `rank` and `of`), `work.retyped` (5.9: its type changed, by a person or a merge; payload `from` and `to`, type keys;
-its ref stays), `task.created`, `task.status`, `task.assigned` (7.2: someone was put on it; payload `user_id`, `name`),
+its ref stays), `work.priced` (7.3: its price changed; payload `from_cents`, `to_cents`, null for none),
+`work.sent` (7.3: emailed to its client's contacts to accept; payload `contact_ids`, `to` (names),
+`price_cents`), `work.accepted` (7.3: a contact who can approve accepted it from the email's link;
+the actor is that contact, source `email`; payload `contact_id`, `price_cents`, `title`), `task.created`, `task.status`, `task.assigned` (7.2: someone was put on it; payload `user_id`, `name`),
 `task.due` (7.2: its due date moved or came off; payload `from`, `to`, ISO dates or null), `task.repeated` (5.9: a repeating task marked done made
 the next one; payload `next_task_id`, `due_on`, `repeat`), `task.requested` (3.0: a client asked for it, from the portal or by
 email, or someone logged it; the subject is the task), `note.added`, `note.deleted`, `document.added`,
@@ -571,7 +578,7 @@ sender its client is nil until someone picks one.
 Template mode (5.1.3, Experimental) lets an install's owners arrange each kind of record's fields:
 `RecordLayout.for(kind)` (`client`, `work`, `task`, `contact`, `user`) has `main`, `aside` and `hidden`, each a
 list of field keys in order, and `required?(key)`. The core's keys are `RecordLayout::DEFAULTS`;
-custom fields are `custom.<key>`. 5.9 added `cadence` (work) and `repeat` (task). A key is stable once released: a renamed key comes with a
+custom fields are `custom.<key>`. 5.9 added `cadence` (work) and `repeat` (task); 7.3 added `price` (work). A key is stable once released: a renamed key comes with a
 migration of saved layouts. Layouts change only where fields show on the record's pages, never
 what's stored or required. Plugins can't add fields to a layout yet; their panels stay in the
 record's slots. Tools: `show_layout`, `arrange_layout`, `reset_layout` (owners), and

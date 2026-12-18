@@ -1,0 +1,40 @@
+<% @page_title = @work.title %>
+<% kind = @work.label_name.downcase %>
+<% description = ActionText::Content.new(@work.description.to_s).to_plain_text.strip %>
+<% sections = @work.offer_sections %>
+
+<div class="auth auth--wide">
+  <%= auth_card title: @work.title, hint: "#{@work.label_name} for #{@work.client.name}" do %>
+    <% if description.present? %>
+      <%= simple_format description, class: "auth__muted" %>
+    <% end %>
+    <% sections.each do |name, tasks| %>
+      <%# herb:key name.to_s %>
+      <div class="work-acceptance__section">
+        <h2><%= name || (sections.one? ? term(:task, count: 2) : "Also") %></h2>
+        <% if tasks.any? %>
+          <ul>
+            <% tasks.each do |task| %>
+              <%# herb:key task.id %>
+              <li><%= task.title %><% if task.due_on %> (by <%= l task.due_on, format: :short %>)<% end %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    <% end %>
+    <% if @work.priced? %>
+      <p class="work-acceptance__price"><span>Price</span><strong><%= money(@work.price_cents) %></strong></p>
+    <% end %>
+
+    <% if @work.accepted? %>
+      <%= ui :alert, variant: :success, title: "Accepted", description: "#{@work.accepted_by&.name || @work.client.name} accepted this #{kind} on #{l @work.accepted_at.to_date, format: :long}." %>
+    <% elsif @work.acceptable? %>
+      <%= form_with url: work_acceptance_path(params[:token]), method: :patch, class: "auth__form" do %>
+        <%= ui :button, type: :submit, class: "auth__button", content: "Accept for #{@work.client.name}" %>
+      <% end %>
+      <p class="auth__muted">Accepting as <%= @contact.name %> says yes to this <%= kind %>, at this price, for <%= @work.client.name %>.</p>
+    <% else %>
+      <%= ui :alert, title: "No longer open", description: "This #{kind} is #{@work.state_label.downcase}, so it can’t be accepted. Reply to the email it came in to ask about it." %>
+    <% end %>
+  <% end %>
+</div>

@@ -2,8 +2,9 @@
 
 The core of project management, for a business or anything someone runs (a home, a wedding, a
 trip): who we work for, what we run for them,
-what is happening on it, what came in, and what needs a person now. No
-money, no time tracking; see `docs/future_apps.md` for everything left out.
+what is happening on it, what came in, and what needs a person now. The one sum of money it keeps
+is a piece of work's price, which its client accepts (What we run, below); no invoices, payments or
+time tracking; see `docs/future_apps.md` for everything left out.
 
 ## Stack
 
@@ -72,8 +73,18 @@ them something else on screen (`term(:work)`, `term(:task)`).
    "Sections" by default; `work.scope_items`, positioned), each grouping tasks and showing
    how it's going (`delivery_state`); no price or estimate. A client marked `internal` is the
    business itself: its work is its own internal projects (`Work#internal?`). Nothing is
-   "billable": everything is a project, work order or service. Agreements (a document the client
-   signs) are a plugin's (`runwell-agreements`), not the core's
+   "billable": everything is a project, work order or service. A piece of work may have a price
+   (`price_cents`, nil for none; the `price` field, in General) and be put to its client
+   (`Work::Offer`, permission `send_works`): its Send card (`works/_offer`, in the sidebar) emails
+   whoever asks a preview first (`preview_offer!`, `Works::OfferPreviewsController`,
+   `preview_work_offer`), then the client's contacts picked (`send_offer!`, `Works::OffersController`,
+   `send_work_offer`, which confirms; `WorkMailer#offer`: the description, its sections with the
+   tasks shared with the client, `offer_sections`, and the price). A contact who can approve gets an
+   Accept button: a signed link (`acceptance_token`, 30 days, void once the price changes) to a public
+   page with a button (`WorkAcceptancesController`, `/accept/:token`), since mail scanners open
+   links; `accept!` records `work.accepted` (once, while it's active) and tells whoever sent it
+   (`Notifier::WorkNotifier`, the `work_accepted` email switch). Agreements (a document the client
+   signs) are still a plugin's (`runwell-agreements`), not the core's
 3. **What is happening** — `Task`, at `/tasks` (a lead owner and anyone else on it, status: planned, in progress, in review, blocked,
    done; due; table or kanban, opening on your own tasks, `owner: "me"`, with Anyone in the filter; agents finish into in review for a person to mark done). Made by… › AI (`made_by=agents`, `Task.made_by_agents`) lists what agents
    added, and `agent_made_tag` marks it wherever it's listed (`Task#made_by_agent?`, read through
@@ -177,7 +188,7 @@ event); every event has a source.
   an export (queued, working, ready or failed), a notification (unread, read); and, derived, a
   section's delivery state and a task being a request
 - Views are ERB templates rendering models directly; no serializers
-- The core keeps no money, but plugins do, the same way: integer cents everywhere: columns, params, agent tools (`price_cents: "integer"`)
+- Money (a piece of work's price, and plugins' sums) is kept one way: integer cents everywhere: columns, params, agent tools (`price_cents: "integer"`)
   and JSON (`*_cents` beside the formatted dollars). Dollars exist only on screen: a form
   field is `money_field form, :price_cents`, whose `money` Stimulus controller shows and
   takes dollars and submits whole cents; `money(cents)` formats for display
@@ -845,7 +856,7 @@ Files live in Active Storage (`storage/` locally). Two places:
 
 ## Plugins
 
-The core has no money or time; plugins add them. A plugin is a Rails engine in a public GitHub
+The core has no money beyond a piece of work's price, and no time; plugins add them. A plugin is a Rails engine in a public GitHub
 repository of its own, never in this one: the fourteen Runwell publishes are
 `Martin-Business-Consultants/runwell-<name>` (`config/plugins.yml`). It is installed onto the
 server, like a WordPress plugin: an install starts with none, and the only way one arrives is its
@@ -1032,7 +1043,7 @@ model rules) is in `docs/plugins.md`. Read it before changing a contract they us
 ## People and permissions
 
 Three fixed roles (`User::Role`): owner (everything, including settings, plugins and
-people), manager (closes work, deletes) and member
+people), manager (closes work, sends it to clients to accept, deletes) and member
 (does the tasks), plus client for someone at a client (a `Contact`: no permissions, the portal
 only; Clients and the portal, above). Each permission in `User::Role::PERMISSIONS` names the roles that have it;
 plugins add theirs with `Runwell::Plugins.permission key, :name, name:, roles:`. No custom

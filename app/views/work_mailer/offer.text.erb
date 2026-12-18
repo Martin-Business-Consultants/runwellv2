@@ -1,0 +1,38 @@
+<% brand = Setting.current.brand_name %>
+<% kind = @work.label_name.downcase %>
+<% description = ActionText::Content.new(@work.description.to_s).to_plain_text.strip %>
+<% if @preview %>
+<% content_for :reason, "You're getting this preview because you asked for one. Nothing has gone to #{@client.name}." %>
+PREVIEW: this is what <%= @client.name %>'s contacts get. Its Accept link opens the <%= kind %> in <%= brand %> instead of accepting it.
+
+<% else %>
+<% content_for :reason, "You're getting this because #{brand} sent this #{kind} to you at #{@client.name}." %>
+<% end %>
+<%= @work.title %>
+
+Hi <%= @preview ? "[first name]" : @contact.name.split.first %>, here's the <%= kind %> we've put together for <%= @client.name %>.
+<% if description.present? %>
+
+<%= description %>
+<% end %>
+<% @sections.each do |name, tasks| %>
+
+<%= name || (@sections.one? ? Setting.current.term(:task, count: 2) : "Also") %>
+<% tasks.each do |task| %>
+- <%= task.title %><%= " (by #{task.due_on.strftime("%b %-d")})" if task.due_on %>
+<% end %>
+<% end %>
+<% if @work.priced? %>
+
+Price: <%= Money.format(@work.price_cents) %>
+<% end %>
+<% if @accept_url %>
+
+Accept: <%= @accept_url %>
+Accepting says yes for <%= @client.name %>. The link works for <%= Work::ACCEPTANCE_LINK_LIFE.inspect %>, while the price stands.
+<% elsif @approvers.any? %>
+
+<%= @approvers.to_sentence %> can accept it for <%= @client.name %>.
+<% end %>
+
+Questions? Just reply to this email.

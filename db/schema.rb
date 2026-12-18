@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   create_table "access_tokens", force: :cascade do |t|
     t.integer "user_id"
     t.string "name", null: false
@@ -661,6 +661,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.string "close_outcome"
     t.string "cadence"
     t.integer "client_priority"
+    t.integer "price_cents"
+    t.datetime "sent_at"
+    t.datetime "accepted_at"
+    t.integer "accepted_by_id"
+    t.index ["accepted_by_id"], name: "index_works_on_accepted_by_id"
     t.index ["client_id"], name: "index_works_on_client_id"
     t.index ["created_by_id"], name: "index_works_on_created_by_id"
     t.index ["ref"], name: "index_works_on_ref", unique: true
@@ -745,6 +750,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   add_foreign_key "webhook_deliveries", "webhook_endpoints"
   add_foreign_key "webhook_endpoints", "users", column: "created_by_id"
   add_foreign_key "works", "clients"
+  add_foreign_key "works", "users", column: "accepted_by_id", on_delete: :nullify
   add_foreign_key "works", "users", column: "created_by_id"
   add_foreign_key "workspace_links", "users"
 

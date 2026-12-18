@@ -1,0 +1,33 @@
+<% brand = Setting.current.brand_name %>
+<% kind = @work.label_name.downcase %>
+<% description = ActionText::Content.new(@work.description.to_s).to_plain_text.strip %>
+<% content_for :preheader, [ @work.title, (Money.format(@work.price_cents) if @work.priced?) ].compact.join(" · ") %>
+<% if @preview %>
+  <% content_for :reason, "You’re getting this preview because you asked for one. Nothing has gone to #{@client.name}." %>
+<% else %>
+  <% content_for :reason, "You’re getting this because #{brand} sent this #{kind} to you at #{@client.name}." %>
+<% end %>
+<% if @preview %>
+  <%= mail_small "Preview: this is what #{@client.name}’s contacts get. Its Accept button opens the #{kind} in #{brand} instead of accepting it." %>
+<% end %>
+<%= mail_heading @work.title %>
+<p>Hi <%= @preview ? "[first name]" : @contact.name.split.first %>, here’s the <%= kind %> we’ve put together for <%= @client.name %>.</p>
+<% if description.present? %>
+  <%= simple_format description %>
+<% end %>
+<% @sections.each do |name, tasks| %>
+  <%= mail_subheading(name || (@sections.one? ? Setting.current.term(:task, count: 2) : "Also")) %>
+  <% if tasks.any? %>
+    <%= mail_list(tasks.map { [ it.title, (" (by #{it.due_on.strftime("%b %-d")})" if it.due_on) ].join }) %>
+  <% end %>
+<% end %>
+<% if @work.priced? %>
+  <%= mail_total "Price", Money.format(@work.price_cents) %>
+<% end %>
+<% if @accept_url %>
+  <%= mail_button "Accept", @accept_url %>
+  <%= mail_small "Accepting says yes for #{@client.name}. The link works for #{Work::ACCEPTANCE_LINK_LIFE.inspect}, while the price stands." %>
+<% elsif @approvers.any? %>
+  <%= mail_small "#{@approvers.to_sentence} can accept it for #{@client.name}." %>
+<% end %>
+<p>Questions? Just reply to this email.</p>

@@ -55,6 +55,9 @@ module NotificationsHelper
         [ :email_mention, "Mentions", "Someone mentions you with @ in a #{task} or a note." ],
         [ :email_client_reply, "#{term(:client)} replies", "A #{term(:client).downcase} writes on a #{task} you’re on." ],
         [ :email_request, "Requests", "Something comes into Intake for you: a #{term(:client).downcase}’s request, or what the Intake schedule sends you." ]
+      ] ],
+      [ term(:work, count: 2), "What #{term(:client, count: 2).downcase} do with the #{works} you send them.", [
+        [ :email_work_accepted, "A #{work} is accepted", "A #{term(:client).downcase} accepts a #{work} you sent them, with its price." ]
       ] ]
     ]
   end

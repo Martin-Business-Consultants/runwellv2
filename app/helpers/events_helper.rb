@@ -13,9 +13,13 @@ module EventsHelper
     end
   end
 
-  # The scalar parts of the payload, e.g. "from: planned · to: done".
+  # The scalar parts of the payload, e.g. "from: planned · to: done"; money (`*_cents`) in dollars.
   def event_details(event)
-    (event.payload || {}).filter_map { |key, value| "#{key}: #{value}" if value.present? && !value.is_a?(Enumerable) }.join(" · ")
+    (event.payload || {}).filter_map do |key, value|
+      next if value.blank? || value.is_a?(Enumerable)
+
+      key.to_s.end_with?("_cents") ? "#{key.to_s.delete_suffix("_cents").tr("_", " ")}: #{money(value)}" : "#{key}: #{value}"
+    end.join(" · ")
   end
 
   # What an event happened to, as a link where it has somewhere to open: a task in the side panel,
