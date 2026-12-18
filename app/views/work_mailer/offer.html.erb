@@ -2,16 +2,21 @@
 <% kind = @work.label_name.downcase %>
 <% description = ActionText::Content.new(@work.description.to_s).to_plain_text.strip %>
 <% content_for :preheader, [ @work.title, (Money.format(@work.price_cents) if @work.priced?) ].compact.join(" · ") %>
-<% if @preview %>
+<% if @copy %>
+  <% content_for :reason, "You’re getting this copy because #{brand} copies this address on the #{Setting.current.term(:work, count: 2).downcase} it sends to #{Setting.current.term(:client, count: 2).downcase}." %>
+<% elsif @preview %>
   <% content_for :reason, "You’re getting this preview because you asked for one. Nothing has gone to #{@client.name}." %>
 <% else %>
   <% content_for :reason, "You’re getting this because #{brand} sent this #{kind} to you at #{@client.name}." %>
+<% end %>
+<% if @copy %>
+  <%= mail_small "A copy of what went to #{@sent_to.to_sentence} at #{@client.name}. Their emails carry the Accept button; this one doesn’t." %>
 <% end %>
 <% if @preview %>
   <%= mail_small "Preview: this is what #{@client.name}’s contacts get. Its Accept button opens the #{kind} in #{brand} instead of accepting it." %>
 <% end %>
 <%= mail_heading @work.title %>
-<p>Hi <%= @preview ? "[first name]" : @contact.name.split.first %>, here’s the <%= kind %> we’ve put together for <%= @client.name %>.</p>
+<p>Hi <%= @contact ? @contact.name.split.first : "[first name]" %>, here’s the <%= kind %> we’ve put together for <%= @client.name %>.</p>
 <% if description.present? %>
   <%= simple_format description %>
 <% end %>
@@ -27,7 +32,7 @@
 <% if @accept_url %>
   <%= mail_button "Accept", @accept_url %>
   <%= mail_small "Accepting says yes for #{@client.name}. The link works for #{Work::ACCEPTANCE_LINK_LIFE.inspect}, while the price stands." %>
-<% elsif @approvers.any? %>
+<% elsif @approvers.any? && !@copy %>
   <%= mail_small "#{@approvers.to_sentence} can accept it for #{@client.name}." %>
 <% end %>
 <p>Questions? Just reply to this email.</p>

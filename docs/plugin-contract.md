@@ -425,7 +425,7 @@ portal; the subject is the client, for their works, or the work, for its section
 `kind` (work, scope_item or task), `id`, `name`, `rank` and `of`), `work.retyped` (5.9: its type changed, by a person or a merge; payload `from` and `to`, type keys;
 its ref stays), `work.priced` (7.3: its price changed; payload `from_cents`, `to_cents`, null for none),
 `work.sent` (7.3: emailed to its client's contacts to accept; payload `contact_ids`, `to` (names),
-`price_cents`), `work.accepted` (7.3: a contact who can approve accepted it from the email's link;
+`cc` (7.4: addresses copied, when any), `price_cents`), `work.accepted` (7.3: a contact who can approve accepted it from the email's link;
 the actor is that contact, source `email`; payload `contact_id`, `price_cents`, `title`), `task.created`, `task.status`, `task.assigned` (7.2: someone was put on it; payload `user_id`, `name`),
 `task.due` (7.2: its due date moved or came off; payload `from`, `to`, ISO dates or null), `task.repeated` (5.9: a repeating task marked done made
 the next one; payload `next_task_id`, `due_on`, `repeat`), `task.requested` (3.0: a client asked for it, from the portal or by

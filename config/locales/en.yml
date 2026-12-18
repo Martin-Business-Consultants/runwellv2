@@ -40,3 +40,8 @@ en:
     formats:
       short: "%B %-d - %-l:%M%P"
       long: "%B %-d, %Y - %-l:%M%P"
+
+  activerecord:
+    attributes:
+      user:
+        work_offer_cc: "Cc"

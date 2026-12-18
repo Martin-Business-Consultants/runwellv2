@@ -66,19 +66,23 @@ module Work::Offer
   end
 
   # Emailed to the contacts picked (only the client's, with an address); those who may approve get
-  # an Accept link of their own. Returns who it went to.
+  # an Accept link of their own. Whoever sends it may have addresses copied on what they send
+  # (User#work_offer_cc, their Notifications tab): those get one copy saying who it went to, with
+  # no Accept link (each is its contact's own). Returns who it went to.
   def send_offer!(contacts, actor: Current.user, source: Current.source)
     raise Work::Refused, unsendable_reason unless sendable?
 
     contacts = recipients.where(id: Array(contacts).map { it.try(:id) || it }).to_a
+    cc = actor&.person&.work_offer_cc_addresses.to_a
     raise Work::Refused, "Pick who at #{client.name} gets it: one of its contacts with an email address." if contacts.empty?
 
     transaction do
       update!(sent_at: Time.current)
       record_event!("work.sent", actor: actor, source: source,
-        payload: { contact_ids: contacts.map(&:id), to: contacts.map(&:name), price_cents: price_cents })
+        payload: { contact_ids: contacts.map(&:id), to: contacts.map(&:name), cc: cc, price_cents: price_cents }.compact_blank)
     end
     contacts.each { WorkMailer.with(work: self, recipient: it).offer.deliver_later }
+    WorkMailer.with(work: self, cc: cc, sent_to: contacts.map(&:name)).offer.deliver_later if cc.any?
     contacts
   end
 

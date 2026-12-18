@@ -78,7 +78,7 @@ them something else on screen (`term(:work)`, `term(:task)`).
    (`Work::Offer`, permission `send_works`): its Send card (`works/_offer`, in the sidebar) emails
    whoever asks a preview first (`preview_offer!`, `Works::OfferPreviewsController`,
    `preview_work_offer`), then the client's contacts picked (`send_offer!`, `Works::OffersController`,
-   `send_work_offer`, which confirms; `WorkMailer#offer`: the description, its sections with the
+   `send_work_offer`, which confirms, with a copy, no Accept link, to the addresses its sender lists on their Notifications tab, `User#work_offer_cc`; `WorkMailer#offer`: the description, its sections with the
    tasks shared with the client, `offer_sections`, and the price). A contact who can approve gets an
    Accept button: a signed link (`acceptance_token`, 30 days, void once the price changes) to a public
    page with a button (`WorkAcceptancesController`, `/accept/:token`), since mail scanners open

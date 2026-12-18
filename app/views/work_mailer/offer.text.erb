@@ -1,7 +1,11 @@
 <% brand = Setting.current.brand_name %>
 <% kind = @work.label_name.downcase %>
 <% description = ActionText::Content.new(@work.description.to_s).to_plain_text.strip %>
-<% if @preview %>
+<% if @copy %>
+<% content_for :reason, "You're getting this copy because #{brand} copies this address on the #{Setting.current.term(:work, count: 2).downcase} it sends to #{Setting.current.term(:client, count: 2).downcase}." %>
+COPY of what went to <%= @sent_to.to_sentence %> at <%= @client.name %>. Their emails carry the Accept link; this one doesn't.
+
+<% elsif @preview %>
 <% content_for :reason, "You're getting this preview because you asked for one. Nothing has gone to #{@client.name}." %>
 PREVIEW: this is what <%= @client.name %>'s contacts get. Its Accept link opens the <%= kind %> in <%= brand %> instead of accepting it.
 
@@ -10,7 +14,7 @@ PREVIEW: this is what <%= @client.name %>'s contacts get. Its Accept link opens 
 <% end %>
 <%= @work.title %>
 
-Hi <%= @preview ? "[first name]" : @contact.name.split.first %>, here's the <%= kind %> we've put together for <%= @client.name %>.
+Hi <%= @contact ? @contact.name.split.first : "[first name]" %>, here's the <%= kind %> we've put together for <%= @client.name %>.
 <% if description.present? %>
 
 <%= description %>
@@ -30,7 +34,7 @@ Price: <%= Money.format(@work.price_cents) %>
 
 Accept: <%= @accept_url %>
 Accepting says yes for <%= @client.name %>. The link works for <%= Work::ACCEPTANCE_LINK_LIFE.inspect %>, while the price stands.
-<% elsif @approvers.any? %>
+<% elsif @approvers.any? && !@copy %>
 
 <%= @approvers.to_sentence %> can accept it for <%= @client.name %>.
 <% end %>
