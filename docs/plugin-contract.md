@@ -417,7 +417,9 @@ Every `Event` is published from a job after it's saved, never inside the request
 `Current.user`: read who did it from `event.actor_user` / `event.actor`, and where from
 `event.source`. Its `subject` is the record and `kind` one of:
 
-`client.created`, `client.status` (5.3: its status changed; payload `from` and `to`, recorded before
+`client.created`, `client.deleted` (7.6: a client was deleted with everything on it;
+the client is gone, so the subject is the install's `Setting`; payload `client_id`, `name`, `work_refs`, and how many
+`works`, `tasks`, `contacts`, `notes` and `documents` went), `client.status` (5.3: its status changed; payload `from` and `to`, recorded before
 any `client.sunset` the change brings), `work.created`, `work.closed` (payload `outcome`: completed or
 cancelled, since 2.17), `work.reopened` (2.17), `work.erased`, `task.converted` (2.17),
 `client.prioritized` and `work.prioritized` (5.10: a client reordered their priorities in the

@@ -7,7 +7,7 @@ class Bulk::ClientsController < ApplicationController
     description: "Dormant or former closes each one's open work as cancelled and marks its open tasks done; active again reopens nothing.",
     params: { ids: "integer[]!", client: { status: Client::STATUSES } }
   agent_tool :bulk_delete_clients, on: :destroy, title: "Delete several clients at once",
-    description: "Only clients with no work are deleted; the rest are skipped and named.", params: { ids: "integer[]!" }
+    description: "Only clients with no work are deleted; the rest are skipped and named (delete_client takes one with its work).", params: { ids: "integer[]!" }
 
   def update
     status = params.expect(client: [ :status ])[:status]
@@ -19,7 +19,10 @@ class Bulk::ClientsController < ApplicationController
 
   def destroy
     apply_to_each(selected(Client.all), done: "Deleted %{count} #{noun}", fallback: clients_path) do |client|
-      client.destroy ? true : "it has work"
+      next "it has #{Setting.current.term(:work, count: 2).downcase}; delete it on its own" if client.works.exists?
+
+      client.erase!
+      true
     end
   end
 

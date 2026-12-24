@@ -8,10 +8,10 @@ class Client < ApplicationRecord
   # dormant or former then sunsets its open work and tasks (Client::Sunset).
   STATUSES = %w[active dormant former].freeze
 
-  # Restrictions first, so a client with agreed work is refused before anything is destroyed.
+  # Restrictions first: a plain destroy refuses a client with work. erase! (Client::Deletion) takes
+  # its work with it.
   has_many :works, dependent: :restrict_with_error
-  # Its work, on its work or straight on it. A client with work can't be deleted, so
-  # only work straight on it goes with it. Before its contacts, whose notes on them would hold them.
+  # Its tasks, on its work or straight on it. Before its contacts, whose notes on them would hold them.
   has_many :tasks, dependent: :destroy
   has_many :contacts, dependent: :destroy
   # After the restriction above, so a client with work is refused before anything is touched.
@@ -23,6 +23,7 @@ class Client < ApplicationRecord
   # Before Sunset, whose callback follows, so the change comes first in its history.
   after_update :record_status_change, if: :saved_change_to_status?
   include Sunset
+  include Deletion
 
   validates :time_zone, inclusion: { in: ->(_) { ActiveSupport::TimeZone.all.map(&:name) + TZInfo::Timezone.all_identifiers }, message: "isn’t a time zone we know" }, allow_nil: true
 

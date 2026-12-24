@@ -138,6 +138,7 @@ Rails.application.routes.draw do
   end
 
   resources :clients do
+    resource :deletion, only: :show, module: :clients
     resources :contacts, only: %i[new create edit update destroy], shallow: true do
       resource :preview, only: %i[create destroy], module: :contacts
       resource :portal_invitation, only: :create, module: :contacts

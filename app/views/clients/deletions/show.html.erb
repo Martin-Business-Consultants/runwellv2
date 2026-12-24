@@ -1,0 +1,21 @@
+<% @page_title = "Delete #{@client.name}?" %>
+<% if turbo_frame_request_id == "modal" %>
+  <%= render layout: "layouts/shared/modal", locals: { title: @page_title, description: "Are you sure? There’s no undo." } do %>
+    <%= render "clients/deletions/records", client: @client, works: @works, task_counts: @task_counts, contacts: @contacts, loose_tasks: @loose_tasks, modal: true %>
+  <% end %>
+<% else %>
+<%= parent_page @client.name, @client %>
+
+<section class="record-page">
+  <%= record_header id: "record_header", arrange: false do %>
+    <h1 class="page-title"><%= @page_title %></h1>
+    <p class="record-header__line">Are you sure? There’s no undo.</p>
+  <% end %>
+
+  <div class="record-page__main">
+    <%= record_card do %>
+      <%= render "clients/deletions/records", client: @client, works: @works, task_counts: @task_counts, contacts: @contacts, loose_tasks: @loose_tasks %>
+    <% end %>
+  </div>
+</section>
+<% end %>

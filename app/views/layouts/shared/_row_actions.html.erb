@@ -1,9 +1,10 @@
-<%# locals: (name:, edit_path: nil, delete_path: nil, delete_message: nil, task: nil, peek: nil, undoable: nil) %>
+<%# locals: (name:, edit_path: nil, delete_path: nil, delete_message: nil, delete_dialog_path: nil, task: nil, peek: nil, undoable: nil) %>
 <%# A table row's last cell: edit and delete, each only when the record allows it (and
     delete only for people who may delete records). Delete asks in the page's one confirm dialog
     (row_delete_button) and the row goes in place. peek: a record that's changed in
     place, whose Edit opens it in the side panel rather than going to its edit page. undoable: a
-    record removed at once with Undo in the toast (a task), with no dialog. %>
+    record removed at once with Undo in the toast (a task), with no dialog. delete_dialog_path: a
+    page that asks first in the modal instead, listing what goes too (a client). %>
 <td class="row-actions" data-align="end">
   <div class="row-actions__row">
     <% if task %>
@@ -21,7 +22,12 @@
         <% end %>
       <% end %>
     <% end %>
-    <% if delete_path && can?(:delete_records) %>
+    <% if delete_dialog_path && can?(:delete_records) %>
+      <% delete_label = "Delete " + name %>
+      <%= link_to delete_dialog_path, class: "ui-button danger-button row-action", title: delete_label, aria: { label: delete_label }, data: { variant: "ghost", size: "icon-sm", keys: "d", turbo_frame: "modal", turbo_prefetch: false } do %>
+        <%= icon_tag "trash" %>
+      <% end %>
+    <% elsif delete_path && can?(:delete_records) %>
       <% if undoable %>
         <%= row_remove_button name: name, path: delete_path %>
       <% else %>

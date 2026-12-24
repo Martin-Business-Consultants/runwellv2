@@ -347,6 +347,17 @@ a.task-group__name:hover { color: var(--foreground); text-decoration: underline;
 .record-modal .record-form > [data-slot="card-header"] { padding-top: 0; }
 .record-modal .record-form > [data-slot="card-footer"] { padding-bottom: 0; }
 
+/* What goes with a client that's deleted (clients/deletions): lists that scroll on their own when
+/* long, so the buttons stay in reach. */
+.deletion-list { display: flex; flex-direction: column; gap: 1rem; font-size: var(--ui-text-sm); }
+.deletion-list p { margin: 0; }
+.deletion-list__title { margin: 0 0 .25rem; font-size: var(--ui-text-sm); font-weight: 500; }
+.deletion-list__items { max-height: 12rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.deletion-list__items li { display: flex; justify-content: space-between; gap: 1rem; padding-block: .375rem; }
+.deletion-list__items li + li { border-top: 1px solid var(--border); }
+.deletion-list__name { min-width: 0; overflow-wrap: anywhere; }
+.deletion-list__actions { display: flex; justify-content: flex-end; gap: .5rem; }
+
 /* ======================================================================= Template mode */
 
 /* A record page's fields in the install's order (RecordLayout, record_fields/zone): inputs on new

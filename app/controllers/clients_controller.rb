@@ -13,7 +13,8 @@ class ClientsController < ApplicationController
     description: "time_zone: where the client is, as a Rails name (\"Pacific Time (US & Canada)\") or IANA (\"America/Los_Angeles\"); blank means ours. Their portal, client-facing pages and emails show times in it. internal: yourself (the business or person running Runwell), whose works are internal projects. Setting it dormant or former closes its open work as cancelled and marks its open tasks done; setting it active again reopens nothing.",
     params: { client: { name: "string", status: Client::STATUSES, time_zone: "string", internal: "boolean", custom_fields: {} } }
   agent_tool :delete_client, on: :destroy, title: "Delete a client",
-    description: "Removes the client with its contacts, tasks and notes. A client with work can’t be deleted: set its status to former instead."
+    description: "For good, with its contacts, tasks, notes, documents and history. One with work is refused, saying what would go, until with_work is true, which deletes its work too (owners only). Tell the person what goes and ask first; to keep the records, set its status to former instead.",
+    params: { with_work: "boolean" }
 
   before_action :set_client, only: %i[show edit update destroy]
 
@@ -70,20 +71,40 @@ class ClientsController < ApplicationController
   end
 
   def destroy
-    if @client.destroy
-      return remove_row(@client, notice: "#{@client.name} deleted.") if row_removal?
+    refusal = deletion_refusal
+    return refuse_deletion(refusal) if refusal
 
-      redirect_to clients_path, notice: "Client deleted."
-    else
-      alert = "#{@client.name} has #{Setting.current.term(:work, count: 2).downcase}, so it can’t be deleted."
-      return refuse_in_place(alert) if row_removal?
+    @client.erase!
+    notice = "#{@client.name} deleted."
+    return remove_row(@client, notice: notice, also: [ turbo_stream.update("modal") ]) if row_removal?
 
-      redirect_to edit_client_path(@client), alert: alert
-    end
+    redirect_to clients_path, notice: notice
+  rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::InvalidForeignKey
+    # Something else holds it, such as a plugin's records; nothing was deleted.
+    refuse_deletion("#{@client.name} can’t be deleted: other records, such as a plugin’s, still depend on it. Nothing was deleted.")
   end
 
   private
     def current_record = (@client if @client&.persisted?)
+
+    # Why the client can't be deleted as asked: its work goes only for someone who may erase work,
+    # and only when they've said so (the dialog that lists it does, with_work).
+    def deletion_refusal
+      return if @client.works.none?
+
+      works = Setting.current.term(:work, count: 2).downcase
+      if !can?(:erase_works)
+        "#{@client.name} has #{works}, so only an owner can delete it."
+      elsif !ActiveModel::Type::Boolean.new.cast(params[:with_work])
+        "#{@client.name} has #{@client.deletion_summary}, which would be deleted with it. Confirm deleting its #{works} too (with_work)."
+      end
+    end
+
+    def refuse_deletion(alert)
+      return refuse_in_place(alert) if row_removal?
+
+      redirect_to client_path(@client), alert: alert
+    end
 
     # The status badge on the clients table saved: answer with that badge, not the whole list.
     def answer_in_place(saved)

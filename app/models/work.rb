@@ -21,6 +21,7 @@ class Work < ApplicationRecord
   belongs_to :created_by, class_name: "User", optional: true
   has_many :scope_items, -> { order(:position) }, dependent: :destroy, inverse_of: :work
   has_many :tasks, -> { order(:position) }, dependent: :destroy
+  before_destroy :clear_legacy_rows!
 
   validates :title, presence: true
   validates :label, inclusion: { in: ->(_) { Work.labels }, message: "isn’t one of the types in Settings" }
@@ -98,7 +99,6 @@ class Work < ApplicationRecord
 
     summary = { ref: ref, title: title, tasks: tasks.count }
     transaction do
-      clear_legacy_rows!
       destroy!
       client.record_event!("work.erased", actor: actor, source: source, payload: summary)
     end

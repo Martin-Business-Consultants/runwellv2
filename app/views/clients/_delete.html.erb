@@ -1,0 +1,6 @@
+<%# locals: (client:) %>
+<%# Delete on a client's own pages: opens the dialog that lists what goes with it
+    (Clients::DeletionsController). d presses it. %>
+<%= link_to client_deletion_path(client), class: "ui-button confirm-button", data: { variant: "ghost", size: "sm", keys: "d", turbo_frame: "modal", turbo_prefetch: false } do %>
+  <%= icon_tag "trash" %> <span>Delete this <%= term(:client).downcase %></span>
+<% end %>

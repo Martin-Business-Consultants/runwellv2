@@ -10,6 +10,5 @@
     <%# herb:key field.id %>
     <%= custom_field_cell(field, client.custom_value(field)) %>
   <% end %>
-  <%= render "layouts/shared/row_actions", name: client.name, edit_path: edit_client_path(client), peek: client, delete_path: client_path(client),
-        delete_message: "This removes its contacts, " + term(:task, count: 2).downcase + " and notes. A " + term(:client).downcase + " with " + term(:work, count: 2).downcase + " can’t be deleted." %>
+  <%= render "layouts/shared/row_actions", name: client.name, edit_path: edit_client_path(client), peek: client, delete_dialog_path: client_deletion_path(client, inline: "row") %>
 </tr>

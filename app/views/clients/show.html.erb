@@ -27,5 +27,9 @@
     <%= render "clients/contacts", client: @client %>
 
     <%= render "events/timeline", subject: @client %>
+
+    <% if can?(:delete_records) %>
+      <%= render "clients/delete", client: @client %>
+    <% end %>
   </aside>
 </section>

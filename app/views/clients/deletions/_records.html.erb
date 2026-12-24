@@ -1,0 +1,70 @@
+<%# locals: (client:, works:, task_counts:, contacts:, loose_tasks:, modal: nil) %>
+<%# What goes with a client that's deleted, then Cancel and the button that does it. From the
+    clients table (inline=row) the row goes in place; from its page, on to the clients list. %>
+<% counts = client.deletion_counts %>
+<% blocked = counts[:works].positive? && !can?(:erase_works) %>
+<div class="deletion-list">
+  <% if client.deletion_summary %>
+    <p>Deleting <%= client.name %> also deletes <strong><%= client.deletion_summary %></strong>, with their history.</p>
+  <% else %>
+    <p>Nothing else is kept on <%= client.name %>. Its history goes with it.</p>
+  <% end %>
+
+  <% if works.any? %>
+    <section>
+      <h3 class="deletion-list__title"><%= term(:work, count: 2) %></h3>
+      <ul class="deletion-list__items">
+        <% works.each do |work| %>
+          <%# herb:key work.id %>
+          <li>
+            <span class="deletion-list__name"><%= work.title %></span>
+            <span class="muted"><%= work.state_label %>, <%= task_counts.fetch(work.id, 0) %> <%= term(:task, count: task_counts.fetch(work.id, 0)).downcase %></span>
+          </li>
+        <% end %>
+        <% if counts[:works] > works.size %>
+          <li class="muted">and <%= counts[:works] - works.size %> more</li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if contacts.any? %>
+    <section>
+      <h3 class="deletion-list__title">Contacts</h3>
+      <ul class="deletion-list__items">
+        <% contacts.each do |contact| %>
+          <%# herb:key contact.id %>
+          <li>
+            <span class="deletion-list__name"><%= contact.name %></span>
+            <span class="muted"><%= contact.email %></span>
+          </li>
+        <% end %>
+        <% if counts[:contacts] > contacts.size %>
+          <li class="muted">and <%= counts[:contacts] - contacts.size %> more</li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if loose_tasks.positive? %>
+    <p><%= loose_tasks %> of the <%= term(:task, count: 2).downcase %> <%= loose_tasks == 1 ? "is" : "are" %> on the <%= term(:client).downcase %> itself, not on any <%= term(:work).downcase %>.</p>
+  <% end %>
+  <% if Runwell::Plugins.manifests.keys.any? { |key| Runwell::Plugins.enabled?(key) } %>
+    <p class="muted">What plugins keep about them isn’t listed here.</p>
+  <% end %>
+  <% if blocked %>
+    <p>Only an owner can delete a <%= term(:client).downcase %> that has <%= term(:work, count: 2).downcase %>.</p>
+  <% end %>
+
+  <div class="deletion-list__actions">
+    <% if modal %>
+      <button type="button" class="ui-button" data-variant="outline" data-size="default" data-runeui-close="modal_dialog">Cancel</button>
+    <% else %>
+      <%= ui :button, href: client_path(client), variant: :outline, content: "Cancel" %>
+    <% end %>
+    <% unless blocked %>
+      <%= button_to "Delete " + term(:client).downcase, client_path(client), method: :delete, class: "ui-button", data: { variant: "destructive", size: "default" },
+            params: { with_work: true, inline: params[:inline].presence }.compact, form: { data: { turbo_frame: "_top" } } %>
+    <% end %>
+  </div>
+</div>

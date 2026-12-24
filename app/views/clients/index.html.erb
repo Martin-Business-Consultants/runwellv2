@@ -5,7 +5,7 @@
 <% content_for :index_filters do %>
   <%= ui :filter, param: :status, label: "Show", value: @status, any: false, options: Client.filter_options %>
 <% end %>
-<% bar = bulk_bar delete: (can?(:delete_records) ? bulk_delete(bulk_clients_path, noun: term(:client, count: 2).downcase, message: "Any with work can’t be deleted, and are skipped and named.") : nil) do %>
+<% bar = bulk_bar delete: (can?(:delete_records) ? bulk_delete(bulk_clients_path, noun: term(:client, count: 2).downcase, message: "Their contacts, " + term(:task, count: 2).downcase + " and notes go too. Any with " + term(:work, count: 2).downcase + " are skipped and named: delete those one at a time.") : nil) do %>
   <%= bulk_menu bulk_clients_path, method: :patch, name: "client[status]", label: "Status", choices: Client::STATUSES.map { [ it.humanize, it ] }, params: { list_status: @status } %>
 <% end %>
 <%= render "layouts/shared/index_toolbar", view: @view, new_text: "New " + term(:client).downcase, new_path: new_client_path, new_modal: true %>

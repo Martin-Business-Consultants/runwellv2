@@ -138,6 +138,12 @@ A piece of work ends closed, as completed (delivered) or cancelled (`close_outco
 the reason in its history, and the client records `client.sunset`; setting it active again reopens
 nothing.
 
+Deleting a client (`Client::Deletion#erase!`) takes everything on it, its work included, after a
+dialog that lists what goes (`Clients::DeletionsController`, in the modal frame, from its row or its
+page). One with work needs `erase_works` and `with_work` (the dialog sends it; `delete_client` refuses
+with the counts until it's true); the bulk bar skips those. A plain `destroy` still refuses a client
+with work. The install keeps one `client.deleted` event, on `Setting`.
+
 Commitments and the `Request` model were folded into tasks in 3.0, and `Question` removed; the 3.0
 migrations moved their rows and history onto tasks (or, for a client's promise, its work or client).
 Their tables, with the old sign-in tables (`identities`, `sign_in_providers`), were dropped in 5.17.

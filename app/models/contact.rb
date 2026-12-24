@@ -35,6 +35,9 @@ class Contact < User
 
   scope :with_portal_access, -> { active.where(portal_access: true) }
 
+  # Deleted only with their client (Client::Deletion).
+  before_destroy :let_go_of_records
+
   # Losing portal access, or being archived, signs them out of the portal at once.
   after_update_commit :end_portal_sessions, if: -> { !portal? && portal_sessions.exists? }
 
@@ -70,5 +73,17 @@ class Contact < User
   def search_client_id = client_id
 
   private
+    # What they did on records that stay (a request since filed elsewhere) would hold them by foreign
+    # key: it stays without the link, an event keeping their name.
+    def let_go_of_records
+      Event.where(actor_user_id: id).update_all([ "actor = COALESCE(actor, ?), actor_user_id = NULL", name ])
+      Note.where(author_id: id).update_all(author_id: nil)
+      Document.where(uploaded_by_id: id).update_all(uploaded_by_id: nil)
+      Notification.where(creator_id: id).update_all(creator_id: nil)
+      [ Task, Work ].each { it.unscoped.where(created_by_id: id).update_all(created_by_id: nil) }
+      Mention.where(mentioner_id: id).destroy_all
+      OauthGrant.where(user_id: id).delete_all
+    end
+
     def end_portal_sessions = portal_sessions.destroy_all
 end
